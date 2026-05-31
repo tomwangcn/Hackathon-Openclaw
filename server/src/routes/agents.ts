@@ -17,10 +17,9 @@ router.post("/study-designer", async (req: AuthRequest, res, next) => {
       return;
     }
 
-    const conv = await conversationService.findOrCreate(
-      studyId || "global",
-      "study_designer"
-    );
+    const conv = studyId
+      ? await conversationService.findOrCreate(studyId, "study_designer")
+      : await conversationService.create({ agentType: "study_designer" });
 
     const result = await runStudyDesigner(conv.id, message, studyId);
     res.json({ conversationId: conv.id, ...result });

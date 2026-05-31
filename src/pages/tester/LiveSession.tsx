@@ -298,18 +298,6 @@ export default function LiveSession() {
         </span>
       </div>
 
-      {/* Webcam */}
-      <div className="shrink-0 border-b border-[var(--color-border)]">
-        <WebcamPip
-          stream={webcamStream}
-          cameraOn={cameraOn}
-          setCameraOn={setCameraOn}
-          recording={recording}
-          currentEmotion={currentEmotion}
-          videoRef={videoRef}
-        />
-      </div>
-
       {/* Latch Guide + Tasks */}
       <div className="flex-1 min-h-0 overflow-hidden">
         <LatchGuide
@@ -320,6 +308,18 @@ export default function LiveSession() {
           completedCount={completedCount}
           onMarkComplete={markComplete}
           floating
+        />
+      </div>
+
+      {/* Webcam */}
+      <div className="shrink-0 border-t border-[var(--color-border)]">
+        <WebcamPip
+          stream={webcamStream}
+          cameraOn={cameraOn}
+          setCameraOn={setCameraOn}
+          recording={recording}
+          currentEmotion={currentEmotion}
+          videoRef={videoRef}
         />
       </div>
     </div>

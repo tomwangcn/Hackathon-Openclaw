@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Outlet, Link, useLocation, useNavigate } from "react-router-dom"
+import { Outlet, Link, Navigate, useLocation, useNavigate } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"
 import { Logo } from "@/components/Logo"
 import { Button } from "@/components/ui/button"
@@ -29,8 +29,11 @@ const sidebarNav = [
 export default function BusinessLayout() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
+  const { user, loading, logout } = useAuth()
   const [userMenuOpen, setUserMenuOpen] = useState(false)
+
+  if (loading) return null
+  if (!user) return <Navigate to="/business/auth" state={{ from: location }} replace />
 
   const handleLogout = () => {
     logout()

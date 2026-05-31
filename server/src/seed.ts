@@ -29,6 +29,11 @@ async function seed() {
   // Organizations
   const org = await prisma.organization.create({ data: { name: "AcmeShop" } });
   const nhsOrg = await prisma.organization.create({ data: { name: "NHS England" } });
+  const ocadoOrg = await prisma.organization.create({ data: { name: "Ocado Technology" } });
+  const ouOrg = await prisma.organization.create({ data: { name: "Open University" } });
+  const notionOrg = await prisma.organization.create({ data: { name: "Notion Labs" } });
+  const babylonOrg = await prisma.organization.create({ data: { name: "Babylon Health" } });
+  const gdsOrg = await prisma.organization.create({ data: { name: "Government Digital Service" } });
 
   // Business users
   const businessUser = await prisma.user.create({
@@ -68,6 +73,7 @@ async function seed() {
       status: "active",
       maxTesters: 10,
       timeEstimate: "20 min",
+      reward: 95,
     },
   });
 
@@ -111,6 +117,7 @@ async function seed() {
       status: "published",
       maxTesters: 5,
       timeEstimate: "15 min",
+      reward: 75,
     },
   });
 
@@ -144,6 +151,7 @@ async function seed() {
       maxTesters: 10,
       timeEstimate: "45 min",
       captureWebcam: true,
+      reward: 120,
     },
   });
 
@@ -189,6 +197,132 @@ async function seed() {
   await prisma.session.create({
     data: { studyId: govStudy.id, testerId: testers[0].id, status: "not_started" },
   });
+
+  // Study 6: Ocado Checkout Flow
+  const ocadoStudy = await prisma.study.create({
+    data: {
+      orgId: ocadoOrg.id,
+      name: "Checkout Flow Usability Study",
+      goal: "Test the end-to-end grocery checkout experience focusing on form accessibility and error recovery patterns.",
+      targetUrls: JSON.stringify(["https://www.ocado.com"]),
+      wcagLevel: "AA",
+      focusAreas: JSON.stringify(["Forms", "Navigation"]),
+      status: "published",
+      maxTesters: 8,
+      timeEstimate: "30 min",
+      captureAudio: true,
+      reward: 90,
+    },
+  });
+  await Promise.all([
+    prisma.studyTask.create({ data: { studyId: ocadoStudy.id, title: "Add 3 items to basket from homepage", description: "Browse the homepage and add 3 items to your basket.", successCriteria: "3 items in basket", sortOrder: 1 } }),
+    prisma.studyTask.create({ data: { studyId: ocadoStudy.id, title: "Proceed to checkout", description: "Navigate from the basket to the checkout page.", successCriteria: "Checkout page is displayed", sortOrder: 2 } }),
+    prisma.studyTask.create({ data: { studyId: ocadoStudy.id, title: "Fill in delivery address details", description: "Complete the delivery address form.", successCriteria: "Address form submitted successfully", sortOrder: 3 } }),
+    prisma.studyTask.create({ data: { studyId: ocadoStudy.id, title: "Apply discount code TESTCODE10", description: "Find the discount code field and apply TESTCODE10.", successCriteria: "Discount applied and reflected in total", sortOrder: 4 } }),
+    prisma.studyTask.create({ data: { studyId: ocadoStudy.id, title: "Complete the mock payment flow", description: "Complete the payment step using test card details.", successCriteria: "Order confirmation page shown", sortOrder: 5 } }),
+  ]);
+  await prisma.studyPublication.create({ data: { studyId: ocadoStudy.id } });
+
+  // Study 7: Open University cognitive load
+  const ouStudy = await prisma.study.create({
+    data: {
+      orgId: ouOrg.id,
+      name: "Student Dashboard Cognitive Load Test",
+      goal: "Measure cognitive load during assignment submission and grade review workflows.",
+      targetUrls: JSON.stringify(["https://www.open.ac.uk"]),
+      wcagLevel: "AA",
+      focusAreas: JSON.stringify(["Cognitive Load", "Reading", "Navigation"]),
+      status: "published",
+      maxTesters: 6,
+      timeEstimate: "60 min",
+      captureWebcam: true,
+      reward: 150,
+    },
+  });
+  await Promise.all([
+    prisma.studyTask.create({ data: { studyId: ouStudy.id, title: "Log in and navigate to your current module", description: "Sign in and find your active module.", successCriteria: "Module page is displayed", sortOrder: 1 } }),
+    prisma.studyTask.create({ data: { studyId: ouStudy.id, title: "Find and open an upcoming assignment", description: "Locate an assignment due in the next 7 days.", successCriteria: "Assignment detail page is open", sortOrder: 2 } }),
+    prisma.studyTask.create({ data: { studyId: ouStudy.id, title: "Upload a mock submission file", description: "Use the submission tool to upload a file.", successCriteria: "File uploaded and submission confirmed", sortOrder: 3 } }),
+    prisma.studyTask.create({ data: { studyId: ouStudy.id, title: "Navigate to the grades section", description: "Find the grades area from the module page.", successCriteria: "Grades page is displayed", sortOrder: 4 } }),
+    prisma.studyTask.create({ data: { studyId: ouStudy.id, title: "Review feedback on a previous assignment", description: "Locate and read tutor feedback for a past submission.", successCriteria: "Feedback text is visible", sortOrder: 5 } }),
+    prisma.studyTask.create({ data: { studyId: ouStudy.id, title: "Locate the discussion forum", description: "Find the discussion forum for your module.", successCriteria: "Forum page is displayed", sortOrder: 6 } }),
+  ]);
+  await prisma.studyPublication.create({ data: { studyId: ouStudy.id } });
+
+  // Study 8: Notion SaaS onboarding
+  const notionStudy = await prisma.study.create({
+    data: {
+      orgId: notionOrg.id,
+      name: "SaaS Onboarding Wizard Evaluation",
+      goal: "Evaluate the first-time user onboarding experience for accessibility barriers and cognitive overwhelm points.",
+      targetUrls: JSON.stringify(["https://www.notion.so"]),
+      wcagLevel: "AA",
+      focusAreas: JSON.stringify(["Navigation", "Cognitive Load"]),
+      status: "published",
+      maxTesters: 10,
+      timeEstimate: "25 min",
+      reward: 80,
+    },
+  });
+  await Promise.all([
+    prisma.studyTask.create({ data: { studyId: notionStudy.id, title: "Create a new workspace", description: "Sign up and create a new Notion workspace.", successCriteria: "Workspace is created and visible", sortOrder: 1 } }),
+    prisma.studyTask.create({ data: { studyId: notionStudy.id, title: "Follow the onboarding wizard steps", description: "Complete all steps of the onboarding flow.", successCriteria: "Onboarding wizard completed", sortOrder: 2 } }),
+    prisma.studyTask.create({ data: { studyId: notionStudy.id, title: "Create your first page using a template", description: "Use the template picker to create a new page.", successCriteria: "Page created from template", sortOrder: 3 } }),
+    prisma.studyTask.create({ data: { studyId: notionStudy.id, title: "Invite a mock team member", description: "Use the share/invite flow to add a team member.", successCriteria: "Invite sent or member added", sortOrder: 4 } }),
+  ]);
+  await prisma.studyPublication.create({ data: { studyId: notionStudy.id } });
+
+  // Study 9: Babylon Health mobile
+  const babylonStudy = await prisma.study.create({
+    data: {
+      orgId: babylonOrg.id,
+      name: "Healthcare Booking App — Mobile",
+      goal: "Test the mobile appointment booking and symptom checker flows with a focus on touch target sizes and visual accessibility.",
+      targetUrls: JSON.stringify(["https://www.babylonhealth.com"]),
+      wcagLevel: "AA",
+      focusAreas: JSON.stringify(["Navigation", "Visual", "Motor"]),
+      status: "published",
+      maxTesters: 8,
+      timeEstimate: "35 min",
+      captureAudio: true,
+      deviceType: "mobile",
+      reward: 110,
+    },
+  });
+  await Promise.all([
+    prisma.studyTask.create({ data: { studyId: babylonStudy.id, title: "Open the app and register a new account", description: "Download or open the app and complete registration.", successCriteria: "Account created and home screen visible", sortOrder: 1 } }),
+    prisma.studyTask.create({ data: { studyId: babylonStudy.id, title: "Complete the symptom checker flow", description: "Use the symptom checker with a mock symptom.", successCriteria: "Results page displayed", sortOrder: 2 } }),
+    prisma.studyTask.create({ data: { studyId: babylonStudy.id, title: "Book a video consultation", description: "Find and book an available video appointment slot.", successCriteria: "Booking confirmation shown", sortOrder: 3 } }),
+    prisma.studyTask.create({ data: { studyId: babylonStudy.id, title: "Navigate to your medical records", description: "Find the medical records or health summary section.", successCriteria: "Records page is displayed", sortOrder: 4 } }),
+    prisma.studyTask.create({ data: { studyId: babylonStudy.id, title: "Cancel the booked appointment", description: "Find and cancel the appointment you booked.", successCriteria: "Cancellation confirmed", sortOrder: 5 } }),
+  ]);
+  await prisma.studyPublication.create({ data: { studyId: babylonStudy.id } });
+
+  // Study 10: GOV.UK (moved from nhsOrg to gdsOrg)
+  const gdsStudy = await prisma.study.create({
+    data: {
+      orgId: gdsOrg.id,
+      name: "GOV.UK Benefits Application Form Review",
+      goal: "Assess government service pages for neurodivergent users — focusing on reading level, form complexity, and motor demands.",
+      targetUrls: JSON.stringify(["https://www.gov.uk"]),
+      wcagLevel: "AA",
+      focusAreas: JSON.stringify(["Forms", "Reading", "Motor", "Cognitive Load"]),
+      status: "published",
+      maxTesters: 8,
+      timeEstimate: "40 min",
+      captureAudio: true,
+      captureWebcam: true,
+      reward: 130,
+    },
+  });
+  await Promise.all([
+    prisma.studyTask.create({ data: { studyId: gdsStudy.id, title: "Begin the Universal Credit application", description: "Navigate to the Universal Credit section and start an application.", successCriteria: "Application form is displayed", sortOrder: 1 } }),
+    prisma.studyTask.create({ data: { studyId: gdsStudy.id, title: "Complete the personal details section", description: "Fill in the personal details step of the application.", successCriteria: "Personal details step completed", sortOrder: 2 } }),
+    prisma.studyTask.create({ data: { studyId: gdsStudy.id, title: "Navigate the housing costs questionnaire", description: "Complete the housing costs section.", successCriteria: "Housing section completed", sortOrder: 3 } }),
+    prisma.studyTask.create({ data: { studyId: gdsStudy.id, title: "Upload a mock identity document", description: "Use the document upload feature with a test file.", successCriteria: "Upload confirmed", sortOrder: 4 } }),
+    prisma.studyTask.create({ data: { studyId: gdsStudy.id, title: "Review and submit the application", description: "Review all entered data and submit the form.", successCriteria: "Submission confirmation page shown", sortOrder: 5 } }),
+  ]);
+  await prisma.studyPublication.create({ data: { studyId: gdsStudy.id } });
 
   // Report for study 1
   const report = await prisma.report.create({
