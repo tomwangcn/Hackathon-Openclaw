@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
 import { api } from "@/lib/api"
 import {
   Search,
@@ -58,178 +57,6 @@ interface MockTest {
   deviceReq: string
 }
 
-const MOCK_TESTS: MockTest[] = [
-  {
-    id: "t1",
-    title: "NHS Digital Portal Navigation Audit",
-    business: "NHS England",
-    description:
-      "Evaluate the appointment booking flow for screen reader compatibility and cognitive accessibility across patient-facing pages.",
-    category: "Healthcare",
-    duration: 45,
-    capture: ["screen", "audio", "webcam"],
-    focusAreas: ["Navigation", "Cognitive Load", "Reading"],
-    reward: 35,
-    tasks: [
-      "Navigate to the appointment booking page",
-      "Search for a GP in your area using the search bar",
-      "Select a time slot and complete the booking form",
-      "Attempt to reschedule the appointment",
-      "Locate the prescription repeat request section",
-    ],
-    consent: [
-      "Screen recording of the testing session",
-      "Audio recording of think-aloud narration",
-      "Webcam feed for facial expression analysis",
-      "Session interaction data (clicks, scrolls, pauses)",
-    ],
-    privacy:
-      "All data is anonymised before processing. Facial data is processed locally and only emotional valence scores are stored. Raw video is deleted within 48 hours.",
-    retention: "90 days",
-    deviceReq: "Desktop",
-  },
-  {
-    id: "t2",
-    title: "Checkout Flow Usability Study",
-    business: "Ocado Technology",
-    description:
-      "Test the end-to-end grocery checkout experience focusing on form accessibility and error recovery patterns.",
-    category: "E-commerce",
-    duration: 30,
-    capture: ["screen", "audio"],
-    focusAreas: ["Forms", "Navigation"],
-    reward: 25,
-    tasks: [
-      "Add 3 items to your basket from the homepage",
-      "Proceed to checkout",
-      "Fill in delivery address details",
-      "Apply a discount code (TESTCODE10)",
-      "Complete the mock payment flow",
-    ],
-    consent: [
-      "Screen recording of the testing session",
-      "Audio recording of think-aloud narration",
-      "Session interaction data (clicks, scrolls, pauses)",
-    ],
-    privacy:
-      "Session data is encrypted at rest. No personal details from form entries are stored — only interaction patterns.",
-    retention: "60 days",
-    deviceReq: "Desktop / Tablet",
-  },
-  {
-    id: "t3",
-    title: "Student Dashboard Cognitive Load Test",
-    business: "Open University",
-    description:
-      "Measure cognitive load during assignment submission and grade review workflows with eye-tracking correlation data.",
-    category: "Education",
-    duration: 60,
-    capture: ["screen", "webcam"],
-    focusAreas: ["Cognitive Load", "Reading", "Navigation"],
-    reward: 45,
-    tasks: [
-      "Log in and navigate to your current module",
-      "Find and open an upcoming assignment",
-      "Upload a mock submission file",
-      "Navigate to the grades section",
-      "Review feedback on a previous assignment",
-      "Locate the discussion forum for your module",
-    ],
-    consent: [
-      "Screen recording of the testing session",
-      "Webcam feed for gaze tracking approximation",
-      "Pupil dilation estimates via webcam",
-      "Task completion timing data",
-    ],
-    privacy:
-      "Webcam data is processed via on-device ML models. Only aggregated attention metrics are transmitted. No facial images leave your device.",
-    retention: "120 days",
-    deviceReq: "Desktop",
-  },
-  {
-    id: "t4",
-    title: "GOV.UK Benefits Application Form Review",
-    business: "Government Digital Service",
-    description:
-      "Assess the Universal Credit application form for neurodivergent users — focusing on reading level, form complexity, and motor demands.",
-    category: "Government",
-    duration: 40,
-    capture: ["screen", "audio", "webcam"],
-    focusAreas: ["Forms", "Reading", "Motor", "Cognitive Load"],
-    reward: 30,
-    tasks: [
-      "Begin the Universal Credit application",
-      "Complete the personal details section",
-      "Navigate the housing costs questionnaire",
-      "Upload a mock identity document",
-      "Review and submit the application",
-    ],
-    consent: [
-      "Screen recording of the testing session",
-      "Audio narration recording",
-      "Webcam feed for emotional response tracking",
-      "Mouse movement and keystroke timing patterns",
-    ],
-    privacy:
-      "All data processed under UK GDPR guidelines. Keystroke data captures timing only — no actual key values are recorded.",
-    retention: "90 days",
-    deviceReq: "Desktop",
-  },
-  {
-    id: "t5",
-    title: "SaaS Onboarding Wizard Evaluation",
-    business: "Notion Labs",
-    description:
-      "Evaluate the first-time user onboarding experience for accessibility barriers and cognitive overwhelm points.",
-    category: "SaaS",
-    duration: 25,
-    capture: ["screen"],
-    focusAreas: ["Navigation", "Cognitive Load"],
-    reward: 20,
-    tasks: [
-      "Create a new workspace",
-      "Follow the onboarding wizard steps",
-      "Create your first page using a template",
-      "Invite a mock team member",
-    ],
-    consent: [
-      "Screen recording of the testing session",
-      "Click and scroll interaction data",
-    ],
-    privacy:
-      "Minimal data collection — screen recording only. All recordings are stored in encrypted UK-based servers.",
-    retention: "30 days",
-    deviceReq: "Desktop / Mobile",
-  },
-  {
-    id: "t6",
-    title: "Healthcare Booking App — Mobile",
-    business: "Babylon Health",
-    description:
-      "Test the mobile appointment booking and symptom checker flows with a focus on touch target sizes and visual accessibility.",
-    category: "Healthcare",
-    duration: 35,
-    capture: ["screen", "audio"],
-    focusAreas: ["Navigation", "Visual", "Motor"],
-    reward: 28,
-    tasks: [
-      "Open the app and register a new account",
-      "Complete the symptom checker flow",
-      "Book a video consultation",
-      "Navigate to your medical records",
-      "Cancel the booked appointment",
-    ],
-    consent: [
-      "Screen recording of the testing session",
-      "Audio recording of think-aloud narration",
-      "Touch interaction pattern data",
-    ],
-    privacy:
-      "Touch data captures position and timing only. No biometric data is collected. All data deleted after analysis.",
-    retention: "45 days",
-    deviceReq: "Mobile",
-  },
-]
 
 const captureIcons: Record<CaptureType, { icon: typeof Monitor; label: string }> = {
   screen: { icon: Monitor, label: "Screen" },
@@ -247,72 +74,73 @@ const focusAreaColors: Record<string, string> = {
 }
 
 export default function Marketplace() {
-  const navigate = useNavigate()
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState<string>("all")
   const [duration, setDuration] = useState<string>("all")
   const [captureFilter, setCaptureFilter] = useState<string>("all")
   const [deviceFilter, setDeviceFilter] = useState<string>("all")
   const [selectedTest, setSelectedTest] = useState<MockTest | null>(null)
-  const [allTests, setAllTests] = useState<MockTest[]>(MOCK_TESTS)
+  const [allTests, setAllTests] = useState<MockTest[]>([])
+  const [loading, setLoading] = useState(true)
   const [acceptedStudyIds, setAcceptedStudyIds] = useState<Set<string>>(new Set())
-  const [accepting, setAccepting] = useState(false)
+  const [acceptingId, setAcceptingId] = useState<string | null>(null)
   const [acceptError, setAcceptError] = useState<string | null>(null)
 
   useEffect(() => {
-    try {
-      api.marketplace.list()
-        .then((apiStudies) => {
-          if (apiStudies && apiStudies.length > 0) {
-            const mapped: MockTest[] = apiStudies.map((s: any) => ({
-              id: s.id,
-              title: s.name,
-              business: s.org?.name || "Unknown",
-              description: s.goal || "",
-              category: (s.focusAreas as string[])?.[0] || "General",
-              duration: s.estimatedMinutes || 30,
-              capture: [
-                "screen" as CaptureType,
-                ...(s.captureAudio ? ["audio" as CaptureType] : []),
-                ...(s.captureWebcam ? ["webcam" as CaptureType] : []),
-              ],
-              focusAreas: (s.focusAreas || []) as FocusArea[],
-              reward: s.reward ?? 25,
-              tasks: (s.tasks || []).map((t: any) => t.title),
-              consent: ["Screen recording of the testing session"],
-              privacy: "Data processed under GDPR guidelines.",
-              retention: "90 days",
-              deviceReq: "Desktop",
-            }))
-            setAllTests(mapped)
-          }
-        })
-        .catch(() => {})
-    } catch {}
+    const deviceTypeMap: Record<string, string> = { mobile: "Mobile", tablet: "Tablet" }
 
-    try {
-      api.sessions.mine()
-        .then((sessions: any[]) => {
-          if (sessions?.length) {
-            setAcceptedStudyIds(new Set(sessions.map((s: any) => s.studyId)))
-          }
-        })
-        .catch(() => {})
-    } catch {}
+    Promise.all([
+      api.marketplace.list().catch(() => []),
+      api.sessions.mine().catch(() => []),
+    ]).then(([apiStudies, sessions]) => {
+      const mapped: MockTest[] = (apiStudies || []).map((s: any) => {
+        const focusAreas = Array.isArray(s.focusAreas)
+          ? s.focusAreas
+          : JSON.parse(s.focusAreas || "[]")
+        return {
+          id: s.id,
+          title: s.name,
+          business: s.org?.name || "Unknown",
+          description: s.goal || "",
+          category: focusAreas[0] || "General",
+          duration: s.estimatedMinutes || 30,
+          capture: [
+            "screen" as CaptureType,
+            ...(s.captureAudio ? ["audio" as CaptureType] : []),
+            ...(s.captureWebcam ? ["webcam" as CaptureType] : []),
+          ],
+          focusAreas: focusAreas as FocusArea[],
+          reward: s.reward ?? 100,
+          tasks: (s.tasks || []).map((t: any) => t.title),
+          consent: [
+            "Screen recording of the testing session",
+            ...(s.captureAudio ? ["Audio recording of think-aloud narration"] : []),
+            ...(s.captureWebcam ? ["Webcam feed for facial expression analysis"] : []),
+            "Session interaction data (clicks, scrolls, pauses)",
+          ],
+          privacy: "Data processed under UK GDPR guidelines. All recordings are stored in encrypted UK-based servers.",
+          retention: "90 days",
+          deviceReq: deviceTypeMap[s.deviceType] || "Desktop",
+        }
+      })
+      setAllTests(mapped)
+      if (sessions?.length) {
+        setAcceptedStudyIds(new Set(sessions.map((s: any) => s.studyId)))
+      }
+    }).finally(() => setLoading(false))
   }, [])
 
   const handleAccept = async (test: MockTest) => {
-    setAccepting(true)
+    setAcceptingId(test.id)
     setAcceptError(null)
     try {
       await api.marketplace.accept(test.id)
       setAcceptedStudyIds((prev) => new Set([...prev, test.id]))
       setSelectedTest(null)
-      navigate("/tester/dashboard")
     } catch (err: any) {
       setAcceptError(err?.message || "Failed to accept study. Please try again.")
     } finally {
-      setAccepting(false)
+      setAcceptingId(null)
     }
   }
 
@@ -417,18 +245,33 @@ export default function Marketplace() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {filtered.map((test) => (
-            <TestCard key={test.id} test={test} accepted={acceptedStudyIds.has(test.id)} onViewDetails={() => setSelectedTest(test)} />
-          ))}
-        </div>
-
-        {filtered.length === 0 && (
+        {loading ? (
           <div className="text-center py-20">
-            <Search className="h-10 w-10 text-[var(--color-text-muted)] mx-auto mb-4" />
-            <p className="text-[var(--color-text-secondary)] font-medium">No studies match your filters</p>
-            <p className="text-sm text-[var(--color-text-muted)] mt-1">Try adjusting your search criteria</p>
+            <p className="text-[var(--color-text-muted)] text-sm">Loading studies...</p>
           </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              {filtered.map((test) => (
+                <TestCard
+              key={test.id}
+              test={test}
+              accepted={acceptedStudyIds.has(test.id)}
+              onViewDetails={() => setSelectedTest(test)}
+              onAccept={() => handleAccept(test)}
+              accepting={acceptingId === test.id}
+            />
+              ))}
+            </div>
+
+            {filtered.length === 0 && (
+              <div className="text-center py-20">
+                <Search className="h-10 w-10 text-[var(--color-text-muted)] mx-auto mb-4" />
+                <p className="text-[var(--color-text-secondary)] font-medium">No studies match your filters</p>
+                <p className="text-sm text-[var(--color-text-muted)] mt-1">Try adjusting your search criteria</p>
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -558,8 +401,8 @@ export default function Marketplace() {
                     Already Accepted
                   </Button>
                 ) : (
-                  <Button size="lg" className="gap-2" disabled={accepting} onClick={() => handleAccept(selectedTest)}>
-                    {accepting ? "Accepting..." : "Accept Test"}
+                  <Button size="lg" className="gap-2" disabled={acceptingId === selectedTest.id} onClick={() => handleAccept(selectedTest)}>
+                    {acceptingId === selectedTest.id ? "Accepting..." : "Accept Test"}
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 )}
@@ -572,7 +415,13 @@ export default function Marketplace() {
   )
 }
 
-function TestCard({ test, accepted, onViewDetails }: { test: MockTest; accepted: boolean; onViewDetails: () => void }) {
+function TestCard({ test, accepted, onViewDetails, onAccept, accepting }: {
+  test: MockTest
+  accepted: boolean
+  onViewDetails: () => void
+  onAccept: () => void
+  accepting: boolean
+}) {
   return (
     <Card className="group relative overflow-hidden transition-all duration-300 hover:border-[var(--color-text-muted)]/50 hover:shadow-[0_8px_40px_rgba(0,212,170,0.06)] hover:-translate-y-0.5">
       <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-accent)]/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
@@ -592,8 +441,8 @@ function TestCard({ test, accepted, onViewDetails }: { test: MockTest; accepted:
                   Accepted
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-[10px] px-2 py-0">
-                  {test.category}
+                <Badge variant="outline" className="text-[10px] px-2 py-0 text-[var(--color-info)] border-[var(--color-info)]/40">
+                  Available
                 </Badge>
               )}
             </div>
@@ -660,10 +509,23 @@ function TestCard({ test, accepted, onViewDetails }: { test: MockTest; accepted:
               £{test.reward}
             </span>
           </div>
-          <Button variant="ghost" size="sm" className="gap-1 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]" onClick={onViewDetails}>
-            View Details
-            <ChevronRight className="h-3.5 w-3.5" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" className="gap-1 text-[var(--color-text-secondary)]" onClick={onViewDetails}>
+              Details
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
+            {accepted ? (
+              <Button size="sm" variant="outline" disabled className="gap-1 text-[var(--color-success)] border-[var(--color-success)]/40">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Accepted
+              </Button>
+            ) : (
+              <Button size="sm" className="gap-1" disabled={accepting} onClick={onAccept}>
+                {accepting ? "..." : "Accept"}
+                {!accepting && <ChevronRight className="h-3.5 w-3.5" />}
+              </Button>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>

@@ -1,6 +1,6 @@
 // LLM Provider Abstraction
-// Priority: OpenClaw Gateway → FLock Direct → OpenAI (fallback)
-// All providers use OpenAI-compatible API format
+// Priority: OpenClaw WebSocket → FLock Direct → OpenAI (fallback)
+import WebSocket from "ws";
 
 interface Message {
   role: "system" | "user" | "assistant";
@@ -14,18 +14,36 @@ interface ProviderConfig {
   model: string;
 }
 
-function getProviderConfig(): ProviderConfig {
-  // 1. OpenClaw Gateway (hackathon requirement — routes through FLock plugin)
-  if (process.env.OPENCLAW_GATEWAY_URL) {
-    return {
-      name: "openclaw",
-      baseUrl: process.env.OPENCLAW_GATEWAY_URL,
-      apiKey: process.env.OPENCLAW_HOOKS_TOKEN || "",
-      model: process.env.OPENCLAW_MODEL || "openclaw-analyst",
-    };
-  }
+async function chatCompletionWS(messages: Message[]): Promise<string> {
+  const url = process.env.OPENCLAW_WS_URL || "ws://154.48.239.17:8080/";
+  console.log(`[llm] Using provider: openclaw-ws`);
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(url);
 
-  // 2. FLock API direct (fallback)
+    ws.on("open", () => {
+      ws.send(JSON.stringify({ type: "chat", messages }));
+    });
+
+    ws.on("message", (data) => {
+      try {
+        const msg = JSON.parse(data.toString());
+        if (msg.type === "reply") {
+          const text = msg.data?.result?.payloads?.[0]?.text || "";
+          ws.close();
+          resolve(text);
+        }
+      } catch {
+        // ignore parse errors, wait for next message
+      }
+    });
+
+    ws.on("error", (err) => reject(err));
+    ws.on("close", () => reject(new Error("WebSocket closed before reply")));
+  });
+}
+
+function getProviderConfig(): ProviderConfig {
+  // 1. FLock API direct (fallback)
   if (process.env.FLOCK_API_KEY) {
     return {
       name: "flock",
@@ -35,7 +53,7 @@ function getProviderConfig(): ProviderConfig {
     };
   }
 
-  // 3. OpenAI (last resort)
+  // 2. OpenAI (last resort)
   return {
     name: "openai",
     baseUrl: "https://api.openai.com",
@@ -46,36 +64,10 @@ function getProviderConfig(): ProviderConfig {
 
 export async function chatCompletion(
   messages: Message[],
-  options?: { temperature?: number; maxTokens?: number; jsonMode?: boolean }
+  _options?: { temperature?: number; maxTokens?: number; jsonMode?: boolean }
 ): Promise<string> {
-  const provider = getProviderConfig();
-  console.log(`[llm] Using provider: ${provider.name} (model: ${provider.model})`);
-
-  const response = await fetch(`${provider.baseUrl}/v1/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${provider.apiKey}`,
-    },
-    body: JSON.stringify({
-      model: provider.model,
-      messages,
-      temperature: options?.temperature ?? 0.7,
-      max_tokens: options?.maxTokens ?? 2048,
-      ...(options?.jsonMode
-        ? { response_format: { type: "json_object" } }
-        : {}),
-    }),
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => "Unknown error");
-    console.error(`[llm] ${provider.name} error ${response.status}: ${errorText}`);
-    throw new Error(`${provider.name} API error: ${response.status}`);
-  }
-
-  const data = await response.json();
-  return data.choices?.[0]?.message?.content || "";
+  // Always use OpenClaw WebSocket as primary provider
+  return chatCompletionWS(messages);
 }
 
 export async function streamCompletion(

@@ -28,6 +28,7 @@ export const config = {
   },
 
   openclaw: {
+    wsUrl: process.env.OPENCLAW_WS_URL || "ws://154.48.239.17:8080/",
     gatewayUrl: process.env.OPENCLAW_GATEWAY_URL,
     hooksToken: process.env.OPENCLAW_HOOKS_TOKEN,
     model: process.env.OPENCLAW_MODEL,
